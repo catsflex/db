@@ -1,0 +1,6 @@
+﻿SELECT * FROM [dbo].[Job_position]
+SELECT * FROM [dbo].[Teacher]
+SELECT * FROM [dbo].[Discipline]
+SELECT * FROM [dbo].[Teacher_discipline]
+SELECT * FROM [dbo].[Specialty]
+SELECT * FROM [dbo].[Study_plan]
