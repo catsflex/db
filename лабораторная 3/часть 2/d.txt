@@ -1,0 +1,40 @@
+d) Для каждого преподавателя выдать дисциплины (лекции и практику отдельно) из учебного плана, которые он мог бы вести
+
+Сопоставляем Teacher_discipline (что препод может вести) с Study_plan (что есть в учебном плане) и разворачиваем лекции и практику отдельными строками через UNION ALL (отсекая те виды занятий, где часов 0).
+
+
+SELECT 
+    t.full_name AS teacher_name,
+    d.name AS discipline_name,
+    N'Лекции' AS lesson_type,
+    s.code AS specialty_code,
+    sp.academic_year,
+    sp.course,
+    sp.semester,
+    sp.lecture_hours AS hours
+FROM Teacher t
+INNER JOIN Teacher_discipline td ON t.id = td.teacher_id
+INNER JOIN Discipline d ON td.discipline_id = d.id
+INNER JOIN Study_plan sp ON d.id = sp.discipline_id
+INNER JOIN Specialty s ON sp.specialty_id = s.id
+WHERE sp.lecture_hours > 0
+
+UNION ALL
+
+SELECT 
+    t.full_name AS teacher_name,
+    d.name AS discipline_name,
+    N'Практика' AS lesson_type,
+    s.code AS specialty_code,
+    sp.academic_year,
+    sp.course,
+    sp.semester,
+    sp.practice_hours AS hours
+FROM Teacher t
+INNER JOIN Teacher_discipline td ON t.id = td.teacher_id
+INNER JOIN Discipline d ON td.discipline_id = d.id
+INNER JOIN Study_plan sp ON d.id = sp.discipline_id
+INNER JOIN Specialty s ON sp.specialty_id = s.id
+WHERE sp.practice_hours > 0
+
+ORDER BY teacher_name, discipline_name, specialty_code, course, semester, lesson_type;

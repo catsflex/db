@@ -1,0 +1,17 @@
+c) Для каждой дисциплины и каждой специальности вывести количество лет, в течение которых эта дисциплина на этой специальности читается
+
+Фраза «для каждой дисциплины и каждой специальности» подразумевает декартово произведение справочников (CROSS JOIN), чтобы показать все возможные пары (даже те, где количество лет равно 0), а COUNT(DISTINCT sp.academic_year) считает уникальные учебные годы.
+
+
+SELECT 
+    s.code AS specialty_code,
+    s.name AS specialty_name,
+    d.name AS discipline_name,
+    COUNT(DISTINCT sp.academic_year) AS years_count
+FROM Specialty s
+CROSS JOIN Discipline d
+LEFT JOIN Study_plan sp 
+    ON sp.specialty_id = s.id 
+   AND sp.discipline_id = d.id
+GROUP BY s.id, s.code, s.name, d.id, d.name
+ORDER BY s.code, d.name;

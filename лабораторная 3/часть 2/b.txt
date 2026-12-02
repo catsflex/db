@@ -1,0 +1,30 @@
+b) Найти преподавателей с максимальной нагрузкой или по лекциям, или по практике
+
+Считаем суммарную лекционную и практическую нагрузку каждого преподавателя по таблице Study_plan, после чего оставляем тех, у кого либо сумма лекций равна общему максимуму по кафедре, либо сумма практик равна общему максимуму по кафедре.
+
+
+WITH TeacherLoad AS (
+    SELECT 
+        t.id,
+        t.full_name,
+        COALESCE(SUM(sp.lecture_hours), 0) AS total_lectures,
+        COALESCE(SUM(sp.practice_hours), 0) AS total_practices
+    FROM Teacher t
+    LEFT JOIN Study_plan sp ON t.id = sp.teacher_id
+    GROUP BY t.id, t.full_name
+)
+SELECT 
+    full_name,
+    total_lectures,
+    total_practices,
+    CASE 
+        WHEN total_lectures = (SELECT MAX(total_lectures) FROM TeacherLoad) 
+         AND total_practices = (SELECT MAX(total_practices) FROM TeacherLoad) 
+            THEN N'Максимум по лекциям и практике'
+        WHEN total_lectures = (SELECT MAX(total_lectures) FROM TeacherLoad) 
+            THEN N'Максимум по лекциям'
+        ELSE N'Максимум по практике'
+    END AS max_category
+FROM TeacherLoad
+WHERE total_lectures = (SELECT MAX(total_lectures) FROM TeacherLoad)
+   OR total_practices = (SELECT MAX(total_practices) FROM TeacherLoad);

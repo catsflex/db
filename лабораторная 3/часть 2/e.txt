@@ -1,0 +1,19 @@
+e) Найти дисциплины, по которым есть лекции, но нет практики для одного и того же курса и специальности
+
+Агрегируем часы по тройке (специальность, курс, дисциплина) — на случай если дисциплина читается в двух семестрах одного курса — и отбираем те, где сумма лекций > 0, а сумма практик = 0.
+
+
+SELECT 
+    s.code AS specialty_code,
+    s.name AS specialty_name,
+    sp.course,
+    d.name AS discipline_name,
+    SUM(sp.lecture_hours) AS total_lecture_hours,
+    SUM(sp.practice_hours) AS total_practice_hours
+FROM Study_plan sp
+INNER JOIN Specialty s ON sp.specialty_id = s.id
+INNER JOIN Discipline d ON sp.discipline_id = d.id
+GROUP BY s.id, s.code, s.name, sp.course, d.id, d.name
+HAVING SUM(sp.lecture_hours) > 0 
+   AND SUM(sp.practice_hours) = 0
+ORDER BY s.code, sp.course, d.name;

@@ -1,0 +1,12 @@
+a) Для каждой дисциплины вывести преподавателей, которые могут ее вести
+
+Используем LEFT JOIN, чтобы в выдаче остались абсолютно все дисциплины из справочника Discipline (даже если пока нет ни одного преподавателя с правом её вести).
+
+
+SELECT 
+    d.name AS discipline_name,
+    COALESCE(t.full_name, N'Преподаватели не назначены') AS teacher_name
+FROM Discipline d
+LEFT JOIN Teacher_discipline td ON d.id = td.discipline_id
+LEFT JOIN Teacher t ON td.teacher_id = t.id
+ORDER BY d.name, t.full_name;
